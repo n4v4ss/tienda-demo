@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración — Demostración</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <style>
+    .admin-wrap { max-width: 1280px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem; align-items: start; }
+    .panel-box { border: 1px solid var(--border); padding: 1.25rem; background: var(--bg); }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.85rem; }
+    .field label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--border); padding: 0.55rem 0.65rem; font-size: 0.9rem; font-family: inherit; background: var(--bg); color: var(--ink);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .admin-product-item {
+      display: grid; grid-template-columns: 72px 1fr auto; gap: 0.9rem; align-items: center;
+      border: 1px solid var(--border-subtle); padding: 0.75rem; margin-bottom: 0.75rem;
+    }
+    .admin-thumb {
+      width: 72px; height: 86px; background: var(--surface); border: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0.65rem; color: var(--muted); text-align: center;
+    }
+    .admin-thumb img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%); }
+    @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-slot">
+        <span class="brand-slot-text font-display">PANEL ADMINISTRADOR // DEMO</span>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn" target="_blank">VER TIENDA PÚBLICA</a>
+        <form method="POST" action="/admin/logout" style="margin: 0;">
+          <button type="submit" class="btn">CERRAR SESIÓN</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <div class="panel-box" style="margin-bottom: 2rem;">
+      <h2 class="font-display" style="margin: 0 0 1rem; font-size: 1.35rem;">PORTADA Y WHATSAPP</h2>
+      <form id="configForm" enctype="multipart/form-data" class="row-2">
+        <div class="field">
+          <label for="whatsappPhone">Número de WhatsApp (con código de país)</label>
+          <input type="text" id="whatsappPhone" name="whatsapp_phone" value="{{ config.whatsapp_phone if config else '' }}" required />
+        </div>
+        <div class="field">
+          <label for="heroImageUrl">URL de imagen de portada (opcional)</label>
+          <input type="text" id="heroImageUrl" name="hero_image" value="{{ config.hero_image if config else '' }}" placeholder="https://..." />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="heroFile">O subir fotografía de portada desde tu dispositivo</label>
+          <input type="file" id="heroFile" name="hero_file" accept="image/*" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" class="btn btn-primary">GUARDAR AJUSTES DE PORTADA Y WHATSAPP</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-grid">
+      <section class="panel-box">
+        <h2 class="font-display" id="formTitle" style="margin: 0 0 1rem; font-size: 1.35rem;">NUEVA PRENDA</h2>
+        <form id="productForm" enctype="multipart/form-data">
+          <input type="hidden" id="productId" name="product_id" value="" />
+
+          <div class="field">
+            <label for="prodName">Nombre de la prenda</label>
+            <input type="text" id="prodName" name="name" required placeholder="EJ. CHAQUETA CARGO NEGRA" />
+          </div>
+
+          <div class="field">
+            <label for="prodDesc">Descripción</label>
+            <textarea id="prodDesc" name="description" rows="2" placeholder="Detalle de tela, corte o ajuste..."></textarea>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="prodPrice">Precio</label>
+              <input type="number" step="0.01" min="0" id="prodPrice" name="price" required value="35.00" />
+            </div>
+            <div class="field">
+              <label for="prodStock">Stock disponible</label>
+              <input type="number" min="0" step="1" id="prodStock" name="stock" required value="10" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prodCategory">Categoría</label>
+            <select id="prodCategory" name="category">
+              <option value="Hombre">Hombre</option>
+              <option value="Mujer">Mujer</option>
+              <option value="Niños">Niños</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="prodSizes">Tallas (separadas por coma)</label>
+              <input type="text" id="prodSizes" name="sizes" value="S,M,L,XL" required />
+            </div>
+            <div class="field">
+              <label for="prodColors">Colores (separados por coma)</label>
+              <input type="text" id="prodColors" name="colors" value="Negro,Blanco,Gris" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prodImageFile">Subir fotografía desde tu dispositivo</label>
+            <input type="file" id="prodImageFile" name="image_file" accept="image/*" />
+          </div>
+
+          <div class="field">
+            <label for="prodImageUrl">O URL de imagen (opcional)</label>
+            <input type="text" id="prodImageUrl" name="image_url" placeholder="https://..." />
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">GUARDAR PRENDA</button>
+            <button type="button" class="btn" id="cancelEditBtn" style="display: none;">CANCELAR EDICIÓN</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel-box">
+        <h2 class="font-display" style="margin: 0 0 1rem; font-size: 1.35rem;">INVENTARIO ACTUAL (<span id="adminProdCount">{{ products|length }}</span>)</h2>
+        <div id="adminProductList">
+          {% for p in products %}
+          <div class="admin-product-item" data-id="{{ p.id }}">
+            <div class="admin-thumb">
+              {% if p.image_url %}
+                <img src="{{ p.image_url }}" alt="{{ p.name }}" />
+              {% else %}
+                <span>SIN FOTO</span>
+              {% endif %}
+            </div>
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);">
+                {{ p.category }} · Stock: <strong>{{ p.stock }}</strong> · ${{ "%.2f"|format(p.price) }}
+              </div>
+              <div class="font-display" style="font-size: 1.05rem;">{{ p.name }}</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Tallas: {{ p.sizes }} | Colores: {{ p.colors }}</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+              <button type="button" class="btn edit-prod-btn" data-product='{{ p.to_dict()|tojson }}' style="padding: 0.35rem 0.6rem; font-size: 0.7rem;">EDITAR</button>
+              <button type="button" class="btn del-prod-btn" data-id="{{ p.id }}" style="padding: 0.35rem 0.6rem; font-size: 0.7rem;">ELIMINAR</button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toastEl = document.getElementById("toast");
+    const productForm = document.getElementById("productForm");
+    const configForm = document.getElementById("configForm");
+    const productIdInput = document.getElementById("productId");
+    const formTitle = document.getElementById("formTitle");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function resetForm() {
+      productIdInput.value = "";
+      productForm.reset();
+      document.getElementById("prodPrice").value = "35.00";
+      document.getElementById("prodStock").value = "10";
+      document.getElementById("prodSizes").value = "S,M,L,XL";
+      document.getElementById("prodColors").value = "Negro,Blanco,Gris";
+      formTitle.textContent = "NUEVA PRENDA";
+      cancelEditBtn.style.display = "none";
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    document.addEventListener("click", async (e) => {
+      const editBtn = e.target.closest(".edit-prod-btn");
+      if (editBtn) {
+        const p = JSON.parse(editBtn.dataset.product);
+        productIdInput.value = p.id;
+        document.getElementById("prodName").value = p.name || "";
+        document.getElementById("prodDesc").value = p.description || "";
+        document.getElementById("prodPrice").value = p.price ?? 0;
+        document.getElementById("prodStock").value = p.stock ?? 0;
+        document.getElementById("prodCategory").value = p.category || "Hombre";
+        document.getElementById("prodSizes").value = p.sizes || "S,M,L,XL";
+        document.getElementById("prodColors").value = p.colors || "Negro,Blanco,Gris";
+        document.getElementById("prodImageUrl").value = p.image_url || "";
+        document.getElementById("prodImageFile").value = "";
+        formTitle.textContent = `EDITAR PRENDA #${p.id}`;
+        cancelEditBtn.style.display = "inline-flex";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const delBtn = e.target.closest(".del-prod-btn");
+      if (delBtn) {
+        const id = delBtn.dataset.id;
+        if (!confirm("¿Eliminar esta prenda del catálogo?")) return;
+        const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          showToast("Prenda eliminada");
+          setTimeout(() => window.location.reload(), 500);
+        } else {
+          showToast("No se pudo eliminar");
+        }
+      }
+    });
+
+    productForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = productIdInput.value;
+      const fd = new FormData(productForm);
+      const url = id ? `/api/products/${id}` : "/api/products";
+      const method = id ? "PUT" : "POST";
+
+      const res = await fetch(url, { method, body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Error al guardar");
+        return;
+      }
+      showToast(id ? "Prenda actualizada" : "Prenda creada");
+      setTimeout(() => window.location.reload(), 500);
+    });
+
+    configForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(configForm);
+      const res = await fetch("/api/config", { method: "POST", body: fd });
+      if (res.ok) {
+        showToast("Portada y WhatsApp actualizados");
+      } else {
+        showToast("Error al guardar ajustes");
+      }
+    });
+  </script>
+</body>
+</html>

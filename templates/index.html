@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demostración — Moda Urbana</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-slot" aria-label="Espacio para futura identidad de marca">
+        <span class="brand-slot-text font-display">[ ESPACIO LOGO / MARCA ]</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#catalogo" onclick="document.querySelector('[data-category=&quot;Hombre&quot;]')?.click()">Hombre</a>
+        <a href="#catalogo" onclick="document.querySelector('[data-category=&quot;Mujer&quot;]')?.click()">Mujer</a>
+        <a href="#catalogo" onclick="document.querySelector('[data-category=&quot;Niños&quot;]')?.click()">Niños</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar prenda..."
+            aria-label="Buscar productos"
+          />
+        </div>
+
+        <button type="button" class="btn" id="openCartBtn">
+          CARRITO (<span id="cartCount">0</span>)
+        </button>
+
+        <a href="/admin" class="btn">ADMIN</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-media">
+      {% if config and config.hero_image %}
+        <img src="{{ config.hero_image }}" alt="Portada de demostración de moda urbana" />
+      {% else %}
+        <div class="hero-placeholder">
+          <p class="font-display" style="margin: 0 0 0.35rem; font-size: 1.1rem;">PORTADA EDITORIAL MONOCROMÁTICA</p>
+          <p style="margin: 0; font-size: 0.85rem;">Imagen configurable desde el panel de administración.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="hero-content">
+      <span class="hero-kicker">PROYECTO DE DEMOSTRACIÓN · COLECCIÓN URBANA</span>
+      <h1 class="hero-title font-display">ESTRUCTURA LIMPIA. ESTÉTICA DE CALLE.</h1>
+      <p class="hero-copy">
+        Demostración interactiva de catálogo de ropa urbana con selección de variantes, control de stock y preparación directa de pedidos por WhatsApp.
+      </p>
+      <div>
+        <a href="#catalogo" class="btn btn-primary">EXPLORAR CATÁLOGO</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="catalog-section" id="catalogo">
+    <div class="catalog-bar">
+      <div class="filter-tabs" role="tablist" aria-label="Filtrar por categoría">
+        <button type="button" class="btn filter-tab active" data-category="Todos">Todos</button>
+        <button type="button" class="btn filter-tab" data-category="Hombre">Hombre</button>
+        <button type="button" class="btn filter-tab" data-category="Mujer">Mujer</button>
+        <button type="button" class="btn filter-tab" data-category="Niños">Niños</button>
+      </div>
+
+      <span id="catalogCount" class="font-display" style="font-size: 0.85rem; color: var(--muted);"></span>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+
+  <!-- Carrito lateral -->
+  <div class="drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <h2 class="font-display" style="margin: 0; font-size: 1.2rem;">RESUMEN DEL CARRITO</h2>
+      <button type="button" class="btn" id="closeCartBtn" style="padding: 0.3rem 0.6rem;">CERRAR</button>
+    </div>
+
+    <div class="drawer-body" id="cartItems"></div>
+
+    <div class="drawer-footer">
+      <div class="cart-total-row">
+        <span class="font-display">TOTAL</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+      <button type="button" class="btn btn-primary" id="whatsappCheckoutBtn" disabled>
+        ENVIAR PEDIDO POR WHATSAPP
+      </button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.__STORE_DATA__ = {
+      whatsappPhone: {{ (config.whatsapp_phone if config else "")|tojson }},
+      products: [
+        {% for p in products %}
+        {
+          id: {{ p.id }},
+          name: {{ p.name|tojson }},
+          description: {{ p.description|tojson }},
+          price: {{ p.price }},
+          category: {{ p.category|tojson }},
+          sizes: {{ p.sizes|tojson }},
+          colors: {{ p.colors|tojson }},
+          stock: {{ p.stock }},
+          image_url: {{ p.image_url|tojson }}
+        }{{ "," if not loop.last }}
+        {% endfor %}
+      ]
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

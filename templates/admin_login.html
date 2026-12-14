@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso Administrador — Demostración</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <main style="max-width: 420px; margin: 5rem auto; padding: 1.5rem; border: 1px solid var(--border);">
+    <p class="hero-kicker" style="margin: 0 0 0.4rem;">PANEL PRIVADO</p>
+    <h1 class="font-display" style="margin: 0 0 1.2rem; font-size: 1.8rem;">INICIAR SESIÓN</h1>
+
+    {% if error %}
+      <div class="variant-error visible" style="margin-bottom: 1rem;">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" style="display: flex; flex-direction: column; gap: 0.9rem;">
+      <label style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">
+        Contraseña de administrador
+        <input
+          type="password"
+          name="password"
+          required
+          autofocus
+          style="width: 100%; margin-top: 0.4rem; padding: 0.6rem; border: 1px solid var(--border); font-size: 0.95rem;"
+        />
+      </label>
+
+      <button type="submit" class="btn btn-primary" style="padding: 0.7rem;">ENTRAR AL PANEL</button>
+      <a href="/" class="btn" style="padding: 0.6rem;">VOLVER A LA TIENDA</a>
+    </form>
+  </main>
+</body>
+</html>
