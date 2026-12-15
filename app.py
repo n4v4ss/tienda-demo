@@ -16,6 +16,8 @@ from flask import (
     url_for,
 )
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.utils import secure_filename
 
 load_dotenv()
@@ -62,7 +64,7 @@ class Product(db.Model):
     sizes = db.Column(db.String(120), nullable=False, default="S,M,L,XL")
     colors = db.Column(db.String(120), nullable=False, default="Negro,Blanco,Gris")
     stock = db.Column(db.Integer, nullable=False, default=10)
-    image_url = db.Column(db.String(300), nullable=False, default="")
+    image_url = db.Column(db.Text, nullable=False, default="")
 
     def to_dict(self):
         return {
@@ -82,7 +84,7 @@ class StoreConfig(db.Model):
     __tablename__ = "store_config"
 
     id = db.Column(db.Integer, primary_key=True)
-    hero_image = db.Column(db.String(300), nullable=False, default="")
+    hero_image = db.Column(db.Text, nullable=False, default="")
     whatsapp_phone = db.Column(db.String(40), nullable=False, default="593999999999")
 
 
@@ -136,7 +138,23 @@ def svg_data_uri(label: str, subtitle: str = "DEMO URBANA") -> str:
     return f"data:image/svg+xml;base64,{encoded}"
 
 
+def ensure_text_columns():
+    if db.engine.dialect.name != "postgresql":
+        return
+    statements = [
+        "ALTER TABLE store_config ALTER COLUMN hero_image TYPE TEXT",
+        "ALTER TABLE products ALTER COLUMN image_url TYPE TEXT",
+    ]
+    for stmt in statements:
+        try:
+            db.session.execute(text(stmt))
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()
+
+
 def seed_initial_data():
+    ensure_text_columns()
     default_hero = svg_data_uri("COLECCION URBANA", "PORTADA DEMOSTRACION")
 
     config = StoreConfig.query.first()
