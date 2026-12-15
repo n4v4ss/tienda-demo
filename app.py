@@ -123,12 +123,17 @@ def save_uploaded_image(file_storage) -> str | None:
 
 
 def seed_initial_data():
-    if StoreConfig.query.first() is None:
+    default_hero = "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1600&q=80"
+
+    config = StoreConfig.query.first()
+    if config is None:
         config = StoreConfig(
-            hero_image="",
+            hero_image=default_hero,
             whatsapp_phone=app.config["DEFAULT_WHATSAPP"],
         )
         db.session.add(config)
+    elif not config.hero_image:
+        config.hero_image = default_hero
 
     if Product.query.count() == 0:
         sample_products = [
@@ -139,8 +144,8 @@ def seed_initial_data():
                 category="Hombre",
                 sizes="S,M,L,XL",
                 colors="Negro,Blanco,Gris",
-                stock=10,
-                image_url="",
+                stock=12,
+                image_url="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=80",
             ),
             Product(
                 name="HOODIE ARCHIVO MONOCROMO",
@@ -149,8 +154,38 @@ def seed_initial_data():
                 category="Mujer",
                 sizes="XS,S,M,L",
                 colors="Gris,Negro",
-                stock=6,
-                image_url="",
+                stock=8,
+                image_url="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=80",
+            ),
+            Product(
+                name="CHAQUETA BOMBER URBANA",
+                description="Corte estructurado con cierre frontal, puños acanalados y estilo callejero.",
+                price=64.00,
+                category="Hombre",
+                sizes="S,M,L,XL",
+                colors="Negro,Gris",
+                stock=5,
+                image_url="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=80",
+            ),
+            Product(
+                name="PANTALÓN CARGO STREET",
+                description="Silueta relajada con bolsillos laterales amplios y ajuste cómodo para diario.",
+                price=45.00,
+                category="Mujer",
+                sizes="XS,S,M,L",
+                colors="Negro,Gris,Blanco",
+                stock=9,
+                image_url="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1000&q=80",
+            ),
+            Product(
+                name="SUDADERA CREWNECK CLÁSICA",
+                description="Cuello redondo reforzado y felpa suave de peso medio para uso cotidiano.",
+                price=38.00,
+                category="Hombre",
+                sizes="S,M,L,XL",
+                colors="Blanco,Negro,Gris",
+                stock=11,
+                image_url="https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=1000&q=80",
             ),
             Product(
                 name="CONJUNTO URBANO JUNIOR",
@@ -159,8 +194,8 @@ def seed_initial_data():
                 category="Niños",
                 sizes="6,8,10,12",
                 colors="Blanco,Negro,Gris",
-                stock=3,
-                image_url="",
+                stock=7,
+                image_url="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=1000&q=80",
             ),
         ]
         db.session.add_all(sample_products)
