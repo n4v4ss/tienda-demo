@@ -35,8 +35,12 @@ uploads_dir = Path(app.root_path) / "static" / "uploads"
 uploads_dir.mkdir(parents=True, exist_ok=True)
 
 env_db_url = (os.getenv("DATABASE_URL") or "").strip()
-if env_db_url.startswith("postgres://") or env_db_url.startswith("postgresql://"):
-    database_url = env_db_url.replace("postgres://", "postgresql://", 1)
+if env_db_url.startswith("postgres://"):
+    database_url = env_db_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif env_db_url.startswith("postgresql://") and not env_db_url.startswith("postgresql+psycopg://"):
+    database_url = env_db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+elif env_db_url.startswith("postgresql+psycopg://"):
+    database_url = env_db_url
 else:
     database_url = f"sqlite:///{db_file}"
 
